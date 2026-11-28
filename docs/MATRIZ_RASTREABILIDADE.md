@@ -1,6 +1,6 @@
 # Matriz de rastreabilidade — 95 requisitos
 
-**Recorte:** 28/11/2026 (horário de Brasília). **Backend final:** `200ea39` (merge #156). **Frontend main analisada:** `295d4f9`.
+**Recorte:** 28/11/2026 (horário de Brasília). **Backend final:** `bbe6d1c` (merge #158). **Frontend main analisada:** `295d4f9`.
 
 A coluna técnica é independente do estado do GitHub: `PASS` requer código e evidência; `PARTIAL` explicita lacuna; `OPEN` não é aprovação automática.
 
@@ -23,7 +23,7 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 | B-5 | [#5](https://github.com/matheusgvl/assinaturaDigital/issues/5) | Autenticação: política, hash, bloqueio e limite. | `src/modules/auth/*`; `test/auth.e2e-spec.ts` | PR histórico na issue / `7b434e4` | CLOSED | PASS — código e regressão final cobertos. |
 | B-6 | [#6](https://github.com/matheusgvl/assinaturaDigital/issues/6) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `b5f3401` | CLOSED | PASS — código e regressão final cobertos. |
 | B-7 | [#7](https://github.com/matheusgvl/assinaturaDigital/issues/7) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `c08c244` | CLOSED | PASS — código e regressão final cobertos. |
-| B-8 | [#8](https://github.com/matheusgvl/assinaturaDigital/issues/8) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts`, `test/browser/webauthn-counter-alert-flow.js` | `788431d` / PR corretivo desta branch | CLOSED | PASS na branch corretiva — contador regressivo não emite sessão, gera alerta e auditoria sem vazar dados. |
+| B-8 | [#8](https://github.com/matheusgvl/assinaturaDigital/issues/8) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts`, `test/browser/webauthn-counter-alert-flow.js` | #158 / `788431d` | CLOSED | PASS — contador regressivo não emite sessão, gera alerta e auditoria sem vazar dados. |
 | B-9 | [#9](https://github.com/matheusgvl/assinaturaDigital/issues/9) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `969a792` | CLOSED | PASS — código e regressão final cobertos. |
 | B-10 | [#10](https://github.com/matheusgvl/assinaturaDigital/issues/10) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `497176c` | CLOSED | PASS — código e regressão final cobertos. |
 | B-11 | [#11](https://github.com/matheusgvl/assinaturaDigital/issues/11) | TOTP: RFC 6238, segredo cifrado, QR, recuperação e segundo fator. | `src/modules/auth/totp*`; `test/totp-*.e2e-spec.ts` | PR histórico na issue / `f5033bc` | CLOSED | PASS — código e regressão final cobertos. |
@@ -121,6 +121,6 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 
 - Frontend #33 está marcado como mesclado, porém `24ef4c1` não é ancestral da `main`; requer integração corretiva autorizada.
 - Frontend #34 continua aberto por restrição explícita contra merge que possa disparar deploy.
-- REQ-08: a correção `788431d` está pronta para revisão em PR; até o merge, a evidência técnica existe na branch corretiva e a `main` não foi alterada diretamente.
+- REQ-08: correção `788431d` integrada por merge commit no PR #158; a `main` não recebeu push direto.
 - Certificados de assinatura são autoassinados; não há validade de cadeia ICP-Brasil.
 

@@ -4,7 +4,7 @@
 
 ## Versões verificadas
 
-- Backend `origin/main`: `cfa662c`; correção REQ-08 preparada na branch `feat/issue-8-webauthn-counter-alert` (`788431d`), sem alteração direta da `main`.
+- Backend `origin/main`: `bbe6d1c` (merge do PR #158); a correção REQ-08 está integrada sem alteração direta da `main`.
 - Frontend `origin/main`: `295d4f9`; homologação local adicional com `24ef4c1` (PR #33) e `1a71845` (PR #34), sem push, merge ou deploy.
 
 ## Integrações confirmadas
@@ -36,7 +36,7 @@ Os logs de senha incorreta emitidos pela suíte `database.e2e-spec.ts` correspon
 - O segredo TOTP e o PKCS#12 são persistidos cifrados; PDFs não são persistidos, apenas metadados e hashes.
 - A auditoria é append-only por trigger PostgreSQL. Um administrador de banco ainda pode alterar schema; produção deve separar papel de migration do papel da aplicação.
 - A assinatura CMS foi validada independentemente, mas utiliza certificado autoassinado: não equivale a certificado ICP-Brasil.
-- REQ-08 foi complementado no commit `788431d`: uma assinatura WebAuthn válida com contador regressivo é recusada sob bloqueio pessimista, registra alerta persistente e dois fatos append-only de auditoria, sem expor contador ou identidade ao cliente.
+- REQ-08 foi complementado pelo PR #158 (`788431d`): uma assinatura WebAuthn válida com contador regressivo é recusada sob bloqueio pessimista, registra alerta persistente e dois fatos append-only de auditoria, sem expor contador ou identidade ao cliente.
 - A integração administrativa de #33 e #34 no frontend está pendente de autorização para merge/deploy.
 
 ## Execução local
