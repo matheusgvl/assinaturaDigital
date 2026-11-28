@@ -6,11 +6,11 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 
 ## Evidências executadas
 
-- Backend: `npm ci`, TypeScript, lint, build, `npm audit` com 0 vulnerabilidades, 117 testes unitários e E2E com **17 suítes / 67 testes aprovados**.
+- Backend: `npm ci`, TypeScript, lint, build, `npm audit` com 0 vulnerabilidades, 117 testes unitários e E2E com **17 suítes / 68 testes aprovados**.
 - PostgreSQL descartável: instalação limpa de **17 migrations**, rollback completo com **0** tabelas de domínio e reaplicação com **17** migrations.
 - PDF: E2E de CMS e worker isolado; CMS validado por OpenSSL 3.1.2. O certificado é autoassinado, sem cadeia ICP-Brasil.
 - Frontend local composto por `main` + #33 + #34 (sem publicar): typecheck, lint, build e **22 arquivos / 100 testes Vitest** aprovados.
-- Chrome local: cadastro/login, WebAuthn, TOTP antes de JWT/cookie, assinatura/download/verificação e revogação de passkey aprovados.
+- Chrome local: cadastro/login, WebAuthn, TOTP antes de JWT/cookie, assinatura/download/verificação e revogação de passkey aprovados; o roteiro de contador WebAuthn confirmou a rejeição sem sessão, alerta persistido/visível, auditoria e isolamento por conta.
 
 ## Backend (82)
 
@@ -23,7 +23,7 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 | B-5 | [#5](https://github.com/matheusgvl/assinaturaDigital/issues/5) | Autenticação: política, hash, bloqueio e limite. | `src/modules/auth/*`; `test/auth.e2e-spec.ts` | PR histórico na issue / `7b434e4` | CLOSED | PASS — código e regressão final cobertos. |
 | B-6 | [#6](https://github.com/matheusgvl/assinaturaDigital/issues/6) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `b5f3401` | CLOSED | PASS — código e regressão final cobertos. |
 | B-7 | [#7](https://github.com/matheusgvl/assinaturaDigital/issues/7) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `c08c244` | CLOSED | PASS — código e regressão final cobertos. |
-| B-8 | [#8](https://github.com/matheusgvl/assinaturaDigital/issues/8) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `7a65176` | CLOSED | PARTIAL — alerta de contador WebAuthn suspeito não comprovado. |
+| B-8 | [#8](https://github.com/matheusgvl/assinaturaDigital/issues/8) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts`, `test/browser/webauthn-counter-alert-flow.js` | `788431d` / PR corretivo desta branch | CLOSED | PASS na branch corretiva — contador regressivo não emite sessão, gera alerta e auditoria sem vazar dados. |
 | B-9 | [#9](https://github.com/matheusgvl/assinaturaDigital/issues/9) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `969a792` | CLOSED | PASS — código e regressão final cobertos. |
 | B-10 | [#10](https://github.com/matheusgvl/assinaturaDigital/issues/10) | WebAuthn: cerimônia, credencial, contador, RP ID e gestão. | `src/modules/auth/passkey*`; `test/passkey.e2e-spec.ts` | PR histórico na issue / `497176c` | CLOSED | PASS — código e regressão final cobertos. |
 | B-11 | [#11](https://github.com/matheusgvl/assinaturaDigital/issues/11) | TOTP: RFC 6238, segredo cifrado, QR, recuperação e segundo fator. | `src/modules/auth/totp*`; `test/totp-*.e2e-spec.ts` | PR histórico na issue / `f5033bc` | CLOSED | PASS — código e regressão final cobertos. |
@@ -70,8 +70,8 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 | B-52 | [#52](https://github.com/matheusgvl/assinaturaDigital/issues/52) | Chaves por usuário, CMS/PDF, selo, metadados e verificação pública. | `src/modules/documents/*`; `test/documents.e2e-spec.ts` | PR histórico na issue / `200ea39` (sem Ref isolado reconstituído) | CLOSED | PASS — código e regressão final cobertos. |
 | B-53 | [#53](https://github.com/matheusgvl/assinaturaDigital/issues/53) | Chaves por usuário, CMS/PDF, selo, metadados e verificação pública. | `src/modules/documents/*`; `test/documents.e2e-spec.ts` | PR histórico na issue / `9905f27` | CLOSED | PASS — código e regressão final cobertos. |
 | B-54 | [#54](https://github.com/matheusgvl/assinaturaDigital/issues/54) | Chaves por usuário, CMS/PDF, selo, metadados e verificação pública. | `src/modules/documents/*`; `test/documents.e2e-spec.ts` | PR histórico na issue / `200ea39` (sem Ref isolado reconstituído) | CLOSED | PASS — código e regressão final cobertos. |
-| B-55 | [#55](https://github.com/matheusgvl/assinaturaDigital/issues/55) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #154/#156 / `8db8743` | OPEN | PASS técnico; issue ainda OPEN. |
-| B-56 | [#56](https://github.com/matheusgvl/assinaturaDigital/issues/56) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #148 / `91af948` | OPEN | PASS técnico; issue ainda OPEN. |
+| B-55 | [#55](https://github.com/matheusgvl/assinaturaDigital/issues/55) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #154/#156 / `8db8743` | CLOSED | PASS — trilha append-only e regressão cobertas. |
+| B-56 | [#56](https://github.com/matheusgvl/assinaturaDigital/issues/56) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #148 / `91af948` | CLOSED | PASS — campos, isolamento e regressão cobertos. |
 | B-57 | [#57](https://github.com/matheusgvl/assinaturaDigital/issues/57) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | PR histórico na issue / `050b2ca` | CLOSED | PASS — código e regressão final cobertos. |
 | B-58 | [#58](https://github.com/matheusgvl/assinaturaDigital/issues/58) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #151 / `5be776a` | OPEN | PARTIAL — backend aprovado; UI protegida está no PR frontend #34. |
 | B-59 | [#59](https://github.com/matheusgvl/assinaturaDigital/issues/59) | Validação e isolamento de PDF/CSRF. | `src/modules/documents/*`; `test/documents.e2e-spec.ts`, `test/pdf-sandbox.e2e-spec.ts` | PR histórico na issue / `43a9b07` | CLOSED | PASS — código e regressão final cobertos. |
@@ -84,7 +84,7 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 | B-66 | [#66](https://github.com/matheusgvl/assinaturaDigital/issues/66) | Dependências auditadas. | `package.json`, `package-lock.json`; `npm audit` | #152 / `5b92279` | CLOSED | PASS — código e regressão final cobertos. |
 | B-67 | [#67](https://github.com/matheusgvl/assinaturaDigital/issues/67) | Arquitetura, API e configuração segura. | `src/config/*`; unitários e `test/config-startup.e2e-spec.ts` | PR histórico na issue / `ee0b8da` | CLOSED | PASS — código e regressão final cobertos. |
 | B-68 | [#68](https://github.com/matheusgvl/assinaturaDigital/issues/68) | Arquitetura, API e configuração segura. | `src/config/*`; unitários e `test/config-startup.e2e-spec.ts` | PR histórico na issue / `65eaab7` | CLOSED | PASS — código e regressão final cobertos. |
-| B-69 | [#69](https://github.com/matheusgvl/assinaturaDigital/issues/69) | Arquitetura, API e configuração segura. | `src/config/*`; unitários e `test/config-startup.e2e-spec.ts` | PR histórico na issue / `04dda64` | OPEN | PASS técnico; issue ainda OPEN. |
+| B-69 | [#69](https://github.com/matheusgvl/assinaturaDigital/issues/69) | Arquitetura, API e configuração segura. | `src/config/*`; unitários e `test/config-startup.e2e-spec.ts` | PR histórico na issue / `04dda64` | CLOSED | PASS — configuração e regressão cobertas. |
 | B-70 | [#70](https://github.com/matheusgvl/assinaturaDigital/issues/70) | Arquitetura, API e configuração segura. | `src/config/*`; unitários e `test/config-startup.e2e-spec.ts` | PR histórico na issue / `f96f8a9` | CLOSED | PASS — código e regressão final cobertos. |
 | B-71 | [#71](https://github.com/matheusgvl/assinaturaDigital/issues/71) | Arquitetura, API e configuração segura. | `src/config/*`; unitários e `test/config-startup.e2e-spec.ts` | PR histórico na issue / `fce738d` | CLOSED | PASS — código e regressão final cobertos. |
 | B-72 | [#72](https://github.com/matheusgvl/assinaturaDigital/issues/72) | Arquitetura, API e configuração segura. | `src/config/*`; unitários e `test/config-startup.e2e-spec.ts` | PR histórico na issue / `726828c` | CLOSED | PASS — código e regressão final cobertos. |
@@ -121,6 +121,6 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 
 - Frontend #33 está marcado como mesclado, porém `24ef4c1` não é ancestral da `main`; requer integração corretiva autorizada.
 - Frontend #34 continua aberto por restrição explícita contra merge que possa disparar deploy.
-- REQ-08 permanece PARTIAL até existir evidência de alerta/auditoria específica para contador WebAuthn suspeito.
+- REQ-08: a correção `788431d` está pronta para revisão em PR; até o merge, a evidência técnica existe na branch corretiva e a `main` não foi alterada diretamente.
 - Certificados de assinatura são autoassinados; não há validade de cadeia ICP-Brasil.
 
