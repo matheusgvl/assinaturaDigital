@@ -1,0 +1,45 @@
+# Relatório final de consolidação
+
+**Data:** 28/11/2026, horário de Brasília.
+
+## Versões verificadas
+
+- Backend `origin/main`: `200ea39aa6c6063ac32fa9212357fe1023cd6fde`.
+- Frontend `origin/main`: `295d4f9`; homologação local adicional com `24ef4c1` (PR #33) e `1a71845` (PR #34), sem push, merge ou deploy.
+
+## Integrações confirmadas
+
+No backend, os commits de #56, #55, #62, #63, #58 e #66 são ancestrais da `main`. Os PRs #148, #150, #151, #152, #154, #155 e #156 foram mesclados por merge commit. O PR #149 havia sido mesclado apenas sobre a branch de #148; sua implementação chegou à `main` pelo PR corretivo #154. O PR #156 corrige o isolamento da evidência E2E de auditoria sem alterar produção.
+
+No frontend, #32 chegou à `main`, mas #33 foi mesclado sobre a branch de #32 e **não** é ancestral da `main`. O PR #34 está aberto. Nenhum PR de frontend foi mesclado nesta consolidação, pois poderia disparar deploy no Vercel.
+
+## Validações reais
+
+| Escopo | Resultado |
+| --- | --- |
+| Backend TypeScript, lint, build e `git diff --check` | aprovados |
+| Backend `npm audit` | 0 vulnerabilidades |
+| Backend unitários | 18 suítes, 117 testes aprovados |
+| Backend E2E em PostgreSQL descartável | 17 suítes, 67 testes aprovados |
+| Auditoria append-only | `UPDATE` e `DELETE` rejeitados para aplicação e proprietário de migration |
+| Migrations | 17 aplicadas do zero; rollback completo com 0 tabelas de domínio; 17 reaplicadas |
+| Worker de PDF | E2E de sandbox aprovado |
+| CMS independente | OpenSSL 3.1.2: `CMS Verification successful` |
+| Frontend combinado localmente | typecheck, lint, build; 22 arquivos/100 testes Vitest aprovados |
+| Navegador Chrome local | cadastro, senha, passkey, TOTP, PDF, download, verificação e revogação aprovados |
+
+Os logs de senha incorreta emitidos pela suíte `database.e2e-spec.ts` correspondem ao cenário negativo intencional; a suíte foi aprovada.
+
+## Segurança e limitações
+
+- O segredo TOTP e o PKCS#12 são persistidos cifrados; PDFs não são persistidos, apenas metadados e hashes.
+- A auditoria é append-only por trigger PostgreSQL. Um administrador de banco ainda pode alterar schema; produção deve separar papel de migration do papel da aplicação.
+- A assinatura CMS foi validada independentemente, mas utiliza certificado autoassinado: não equivale a certificado ICP-Brasil.
+- REQ-08 permanece parcial por falta de evidência de alerta persistido para contador WebAuthn suspeito.
+- A integração administrativa de #33 e #34 no frontend está pendente de autorização para merge/deploy.
+
+## Execução local
+
+Use os arquivos `.env.example` de cada repositório como contrato. No backend, configure `PORT`, `DATABASE_URL`, `DATABASE_SSL`, `CORS_ORIGINS`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`, `JWT_PRIVATE_KEY_B64`, `JWT_PUBLIC_KEY_B64` e `PDF_MASTER_KEY_B64`; depois execute `npm ci`, `npm run migration:run` e `npm run start:dev`. No frontend, configure a URL da API em `.env.local`, execute `npm ci` e `npm run dev`.
+
+Não houve push direto na `main`, force push, alteração de permissões, visibilidade ou deploy nesta etapa.
