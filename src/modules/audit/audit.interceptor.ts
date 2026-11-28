@@ -4,6 +4,7 @@ import { catchError, concatMap, from, map, throwError } from 'rxjs';
 import { AUDIT_ACTION } from './audit-action.decorator';
 import { AuditService, type AuditedRequest } from './audit.service';
 import type { AuditAction, AuditResult } from './entities/audit-event.entity';
+import { SuspiciousPasskeyCounterException } from '../auth/passkey-counter.exception';
 
 type Event = { action: AuditAction; result: AuditResult };
 
@@ -20,6 +21,11 @@ export class AuditInterceptor implements NestInterceptor {
     return next.handle().pipe(
       catchError((error: unknown) => {
         const events: Event[] = [{ action, result: 'failure' }];
+        if (error instanceof SuspiciousPasskeyCounterException) {
+          // A exceção não expõe a identidade ao cliente; ela só permite que o
+          // registro append-only seja associado ao titular correto.
+          request.auditUserId = error.userId;
+        }
         const status = error instanceof HttpException ? error.getStatus() : 500;
         if (
           ['login', 'token_issued', 'password_change'].includes(action) &&
