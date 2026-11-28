@@ -44,3 +44,13 @@ npm run test:e2e -- --runTestsByPath test/documents.e2e-spec.ts test/pdf-sandbox
 ```
 
 Após a execução, atualizar este checkpoint com o resultado real e a próxima ação.
+
+## Atualização de consolidação — 28/11/2026
+
+- O backend foi consolidado em `origin/main` no merge commit `200ea39` (PR #156). Os commits de #55, #56, #58, #62, #63 e #66 estão efetivamente na ancestralidade da `main`.
+- A regressão final do backend passou: TypeScript, lint, build, `npm audit` com zero vulnerabilidades, 117 unitários e 67 E2E em 17 suítes no PostgreSQL descartável.
+- A prova de migrations foi repetida sem concorrência: 17 migrations aplicadas, rollback completo com zero tabelas de domínio e reaplicação com 17 migrations.
+- CMS foi verificado externamente por OpenSSL 3.1.2; o certificado permanece autoassinado.
+- No frontend, #32 está na `main`; #33 foi mesclado apenas sobre a branch de #32 e não alcançou a `main`; #34 permanece aberto. A combinação local `main` + #33 + #34 passou em typecheck, lint, build e 100 testes Vitest, mas não foi publicada nem mesclada.
+- O fluxo Chrome local validou cadastro, login, passkey, TOTP antes de JWT/cookie, assinatura/download/verificação de PDF e revogação de passkey.
+- A próxima ação administrativa é autorizar e integrar os PRs corretivos de frontend, sem iniciar novos requisitos. A matriz e o relatório final em `docs/` registram limites e evidências.
