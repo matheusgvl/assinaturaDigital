@@ -5,13 +5,13 @@
 ## Versões verificadas
 
 - Backend `origin/main`: `bbe6d1c` (merge do PR #158); a correção REQ-08 está integrada sem alteração direta da `main`.
-- Frontend `origin/main`: `295d4f9`; homologação local adicional com `24ef4c1` (PR #33) e `1a71845` (PR #34), sem push, merge ou deploy.
+- Frontend `origin/main`: `295d4f9`; integração corretiva publicada no PR #35, que preserva `24ef4c1` (PR #33), `1a71845` (PR #34) e o aviso de contador WebAuthn, sem merge ou deploy.
 
 ## Integrações confirmadas
 
 No backend, os commits de #56, #55, #62, #63, #58 e #66 são ancestrais da `main`. Os PRs #148, #150, #151, #152, #154, #155 e #156 foram mesclados por merge commit. O PR #149 havia sido mesclado apenas sobre a branch de #148; sua implementação chegou à `main` pelo PR corretivo #154. O PR #156 corrige o isolamento da evidência E2E de auditoria sem alterar produção.
 
-No frontend, #32 chegou à `main`, mas #33 foi mesclado sobre a branch de #32 e **não** é ancestral da `main`. O PR #34 está aberto. Nenhum PR de frontend foi mesclado nesta consolidação, pois poderia disparar deploy no Vercel.
+No frontend, #32 chegou à `main`, mas #33 foi mesclado sobre a branch de #32 e **não** é ancestral da `main`. O PR corretivo #35 recompõe esse conteúdo, incorpora #34 e exibe o alerta seguro de contador WebAuthn; permanece aberto por poder disparar deploy no Vercel.
 
 ## Validações reais
 
@@ -37,7 +37,7 @@ Os logs de senha incorreta emitidos pela suíte `database.e2e-spec.ts` correspon
 - A auditoria é append-only por trigger PostgreSQL. Um administrador de banco ainda pode alterar schema; produção deve separar papel de migration do papel da aplicação.
 - A assinatura CMS foi validada independentemente, mas utiliza certificado autoassinado: não equivale a certificado ICP-Brasil.
 - REQ-08 foi complementado pelo PR #158 (`788431d`): uma assinatura WebAuthn válida com contador regressivo é recusada sob bloqueio pessimista, registra alerta persistente e dois fatos append-only de auditoria, sem expor contador ou identidade ao cliente.
-- A integração administrativa de #33 e #34 no frontend está pendente de autorização para merge/deploy.
+- O PR frontend #35 está aprovado pelos checks, mas a integração administrativa de #33/#34 e do alerta WebAuthn permanece pendente de autorização para merge/deploy.
 
 ## Execução local
 

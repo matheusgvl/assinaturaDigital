@@ -9,7 +9,7 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 - Backend: `npm ci`, TypeScript, lint, build, `npm audit` com 0 vulnerabilidades, 117 testes unitários e E2E com **17 suítes / 68 testes aprovados**.
 - PostgreSQL descartável: instalação limpa de **17 migrations**, rollback completo com **0** tabelas de domínio e reaplicação com **17** migrations.
 - PDF: E2E de CMS e worker isolado; CMS validado por OpenSSL 3.1.2. O certificado é autoassinado, sem cadeia ICP-Brasil.
-- Frontend local composto por `main` + #33 + #34 (sem publicar): typecheck, lint, build e **22 arquivos / 100 testes Vitest** aprovados.
+- Frontend no PR corretivo #35 (conteúdo de #33 + #34 e alerta WebAuthn, sem merge): typecheck, lint, build e **22 arquivos / 100 testes Vitest** aprovados.
 - Chrome local: cadastro/login, WebAuthn, TOTP antes de JWT/cookie, assinatura/download/verificação e revogação de passkey aprovados; o roteiro de contador WebAuthn confirmou a rejeição sem sessão, alerta persistido/visível, auditoria e isolamento por conta.
 
 ## Backend (82)
@@ -73,7 +73,7 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 | B-55 | [#55](https://github.com/matheusgvl/assinaturaDigital/issues/55) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #154/#156 / `8db8743` | CLOSED | PASS — trilha append-only e regressão cobertas. |
 | B-56 | [#56](https://github.com/matheusgvl/assinaturaDigital/issues/56) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #148 / `91af948` | CLOSED | PASS — campos, isolamento e regressão cobertos. |
 | B-57 | [#57](https://github.com/matheusgvl/assinaturaDigital/issues/57) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | PR histórico na issue / `050b2ca` | CLOSED | PASS — código e regressão final cobertos. |
-| B-58 | [#58](https://github.com/matheusgvl/assinaturaDigital/issues/58) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #151 / `5be776a` | OPEN | PARTIAL — backend aprovado; UI protegida está no PR frontend #34. |
+| B-58 | [#58](https://github.com/matheusgvl/assinaturaDigital/issues/58) | Auditoria, sessões e alertas persistentes. | `src/modules/audit/*`, `src/modules/auth/*`; `test/audit.e2e-spec.ts`, `test/security-alerts.e2e-spec.ts` | #151 / `5be776a`; frontend #35 | OPEN | PARTIAL — backend aprovado; UI protegida e alerta WebAuthn estão no PR frontend #35, ainda sem merge. |
 | B-59 | [#59](https://github.com/matheusgvl/assinaturaDigital/issues/59) | Validação e isolamento de PDF/CSRF. | `src/modules/documents/*`; `test/documents.e2e-spec.ts`, `test/pdf-sandbox.e2e-spec.ts` | PR histórico na issue / `43a9b07` | CLOSED | PASS — código e regressão final cobertos. |
 | B-60 | [#60](https://github.com/matheusgvl/assinaturaDigital/issues/60) | Validação e isolamento de PDF/CSRF. | `src/modules/documents/*`; `test/documents.e2e-spec.ts`, `test/pdf-sandbox.e2e-spec.ts` | PR histórico na issue / `200ea39` (sem Ref isolado reconstituído) | CLOSED | PASS — código e regressão final cobertos. |
 | B-61 | [#61](https://github.com/matheusgvl/assinaturaDigital/issues/61) | Validação e isolamento de PDF/CSRF. | `src/modules/documents/*`; `test/documents.e2e-spec.ts`, `test/pdf-sandbox.e2e-spec.ts` | PR histórico na issue / `200ea39` (sem Ref isolado reconstituído) | CLOSED | PASS — código e regressão final cobertos. |
@@ -112,15 +112,14 @@ A coluna técnica é independente do estado do GitHub: `PASS` requer código e e
 | F-7 | [#7](https://github.com/matheusgvl/assinaturaDigitalFront/issues/7) | Dashboard, upload, selo, download e verificação. | `src/pages`, `src/components`, `src/services`; Vitest | PR histórico na issue | CLOSED | PASS — coberto por Vitest e/ou navegador local. |
 | F-8 | [#8](https://github.com/matheusgvl/assinaturaDigitalFront/issues/8) | Dashboard, upload, selo, download e verificação. | `src/pages`, `src/components`, `src/services`; Vitest | PR histórico na issue | CLOSED | PASS — coberto por Vitest e/ou navegador local. |
 | F-9 | [#9](https://github.com/matheusgvl/assinaturaDigitalFront/issues/9) | Dashboard, upload, selo, download e verificação. | `src/pages`, `src/components`, `src/services`; Vitest | PR histórico na issue | CLOSED | PASS — coberto por Vitest e/ou navegador local. |
-| F-10 | [#10](https://github.com/matheusgvl/assinaturaDigitalFront/issues/10) | Segurança da conta, sessão, erros, acessibilidade e README. | `src/components/security`, `src/services`; Vitest | #33 / `24ef4c1` | CLOSED | PARTIAL — PR #33 não é ancestral da main. |
-| F-11 | [#11](https://github.com/matheusgvl/assinaturaDigitalFront/issues/11) | Segurança da conta, sessão, erros, acessibilidade e README. | `src/components/security`, `src/services`; Vitest | #34 / `1a71845` | CLOSED | PARTIAL — desativação protegida está no PR #34 aberto. |
+| F-10 | [#10](https://github.com/matheusgvl/assinaturaDigitalFront/issues/10) | Segurança da conta, sessão, erros, acessibilidade e README. | `src/components/security`, `src/services`; Vitest | #33 / `24ef4c1`; #35 | CLOSED | PARTIAL — o conteúdo está recomposto no PR #35, pendente de merge autorizado. |
+| F-11 | [#11](https://github.com/matheusgvl/assinaturaDigitalFront/issues/11) | Segurança da conta, sessão, erros, acessibilidade e README. | `src/components/security`, `src/services`; Vitest | #34 / `1a71845`; #35 | CLOSED | PARTIAL — a desativação protegida está no PR #35, pendente de merge autorizado. |
 | F-12 | [#12](https://github.com/matheusgvl/assinaturaDigitalFront/issues/12) | Segurança da conta, sessão, erros, acessibilidade e README. | `src/components/security`, `src/services`; Vitest | PR histórico na issue | CLOSED | PASS — coberto por Vitest e/ou navegador local. |
 | F-13 | [#13](https://github.com/matheusgvl/assinaturaDigitalFront/issues/13) | Segurança da conta, sessão, erros, acessibilidade e README. | `src/components/security`, `src/services`; Vitest | PR histórico na issue | CLOSED | PASS — coberto por Vitest e/ou navegador local. |
 
 ## Pendências objetivas
 
-- Frontend #33 está marcado como mesclado, porém `24ef4c1` não é ancestral da `main`; requer integração corretiva autorizada.
-- Frontend #34 continua aberto por restrição explícita contra merge que possa disparar deploy.
+- PR frontend #35 recompõe #33, incorpora #34 e inclui o alerta WebAuthn; seus checks passaram, mas o merge continua pendente de autorização porque pode disparar deploy.
 - REQ-08: correção `788431d` integrada por merge commit no PR #158; a `main` não recebeu push direto.
 - Certificados de assinatura são autoassinados; não há validade de cadeia ICP-Brasil.
 
