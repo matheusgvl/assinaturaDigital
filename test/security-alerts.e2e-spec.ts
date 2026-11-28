@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap/configure-app';
 import { decryptTotpSecret } from '../src/modules/auth/totp-crypto';
 import { generateTotpCode } from '../src/modules/auth/totp';
+import { TotpAlertService } from '../src/modules/auth/totp-alert.service';
 
 const agent = 'security-alerts-e2e/1';
 
@@ -18,6 +19,7 @@ function headers(ip: string) {
 describe('account security activity (integration)', () => {
   let app: INestApplication;
   let data: DataSource;
+  let alertsService: TotpAlertService;
 
   jest.setTimeout(45000);
 
@@ -28,6 +30,7 @@ describe('account security activity (integration)', () => {
     app.getHttpAdapter().getInstance().set('trust proxy', 1);
     await app.init();
     data = app.get(DataSource);
+    alertsService = app.get(TotpAlertService);
     await data.runMigrations();
   });
 
@@ -103,5 +106,45 @@ describe('account security activity (integration)', () => {
       'SELECT count(*)::text AS count FROM totp_secrets WHERE user_id = $1', [registration.body.id],
     );
     expect(secretCount.count).toBe('0');
+  });
+
+  it('persists a suspicious WebAuthn counter alert and isolates it by account', async () => {
+    const password = `${randomUUID()}-Aa!`;
+    const createAccount = async (name: string) => {
+      const email = `counter-alert-${randomUUID()}@example.com`;
+      const registration = await request(app.getHttpServer())
+        .post('/api/v1/auth/register').set(headers('203.0.113.30'))
+        .send({ name, email, password }).expect(201);
+      const login = await request(app.getHttpServer()).post('/api/v1/auth/login')
+        .set(headers('203.0.113.30')).send({ email, password }).expect(200);
+      return { id: registration.body.id as string, token: login.body.accessToken as string };
+    };
+    const owner = await createAccount('Counter owner');
+    const other = await createAccount('Counter other');
+    await data.transaction((manager) => alertsService.create(
+      manager,
+      owner.id,
+      'webauthn_counter_suspicious',
+      '198.51.100.91',
+      'security-alerts-e2e/1',
+    ));
+
+    const ownAlerts = await request(app.getHttpServer()).get('/api/v1/auth/alerts')
+      .set(headers('198.51.100.91')).set('Authorization', `Bearer ${owner.token}`).expect(200);
+    const alert = ownAlerts.body.find((item: { type: string }) => item.type === 'webauthn_counter_suspicious');
+    expect(alert).toEqual(expect.objectContaining({
+      type: 'webauthn_counter_suspicious', ip: '198.51.100.91', device: agent, read: false,
+    }));
+    expect(JSON.stringify(alert)).not.toContain(password);
+
+    const otherAlerts = await request(app.getHttpServer()).get('/api/v1/auth/alerts')
+      .set(headers('198.51.100.91')).set('Authorization', `Bearer ${other.token}`).expect(200);
+    expect(otherAlerts.body.some((item: { id: string }) => item.id === alert.id)).toBe(false);
+    await request(app.getHttpServer()).post('/api/v1/auth/alerts/read')
+      .set(headers('198.51.100.91')).set('Authorization', `Bearer ${other.token}`)
+      .send({ ids: [alert.id] }).expect(204);
+    const stillUnread = await request(app.getHttpServer()).get('/api/v1/auth/alerts')
+      .set(headers('198.51.100.91')).set('Authorization', `Bearer ${owner.token}`).expect(200);
+    expect(stillUnread.body.find((item: { id: string }) => item.id === alert.id).read).toBe(false);
   });
 });

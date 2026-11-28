@@ -23,12 +23,17 @@ import { LoginRateLimitService } from './login-rate-limit.service';
 import { verifyPassword } from './password-hasher';
 import { advancePasskeyCounter } from './passkey-counter';
 import type { PasskeyVerificationDto } from './passkey.dto';
+import { TotpAlertService } from './totp-alert.service';
+import { SuspiciousPasskeyCounterException } from './passkey-counter.exception';
 
 const CHALLENGE_TTL_MS = 2 * 60 * 1000;
 const MAX_ACTIVE_PASSKEYS = 20;
 
 type Context = { ip: string; userAgent?: string; origin?: string };
 type Purpose = PasskeyChallenge['purpose'];
+type AuthenticationOutcome =
+  | { result: LoginResult }
+  | { suspiciousUserId: string };
 
 function invalidPasskey(): ApiException {
   return new ApiException('AUTH_001', HttpStatus.UNAUTHORIZED, 'Passkey verification failed');
@@ -48,6 +53,7 @@ export class PasskeyService {
     private readonly config: ConfigService,
     private readonly auth: AuthService,
     private readonly rateLimit: LoginRateLimitService,
+    private readonly alerts: TotpAlertService,
   ) {}
 
   /** Inicia o cadastro de uma passkey após confirmar a senha da conta. */
@@ -150,27 +156,54 @@ export class PasskeyService {
       expectedOrigin: settings.origins,
       expectedRPID: settings.rpId,
       requireUserVerification: true,
-      credential: { id, publicKey: Uint8Array.from(passkey.publicKey), counter: Number(passkey.counter) },
+      credential: {
+        id,
+        publicKey: Uint8Array.from(passkey.publicKey),
+        // A assinatura Ã© validada aqui. O contador, porÃ©m, Ã© conferido depois
+        // sob bloqueio pessimista: a biblioteca nÃ£o conhece a transaÃ§Ã£o e
+        // rejeitaria cedo uma regressÃ£o vÃ¡lida, impedindo o alerta persistente.
+        // O valor neutro evita essa checagem duplicada, sem reduzir a validaÃ§Ã£o
+        // criptogrÃ¡fica; advancePasskeyCounter continua sendo a autoridade.
+        counter: 0,
+      },
     }).catch(() => {
       this.logger.warn('WebAuthn assertion rejected');
       throw invalidPasskey();
     });
     if (!verification.verified) throw invalidPasskey();
 
-    return this.dataSource.transaction(async (manager) => {
+    const outcome: AuthenticationOutcome = await this.dataSource.transaction(async (manager): Promise<AuthenticationOutcome> => {
       const user = await manager.getRepository(User).findOne({
         where: { id: passkey.userId }, lock: { mode: 'pessimistic_write' },
       });
       if (!user || (user.lockedUntil && user.lockedUntil > new Date())) throw invalidPasskey();
+      const currentPasskey = await manager.getRepository(Passkey).findOne({
+        where: { id: passkey.id, userId: user.id, revokedAt: IsNull() },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!currentPasskey) throw invalidPasskey();
       const advanced = await advancePasskeyCounter(
-        manager, passkey, verification.authenticationInfo.newCounter, new Date(),
+        manager, currentPasskey, verification.authenticationInfo.newCounter, new Date(),
       );
       if (!advanced) {
-        this.logger.warn('WebAuthn credential changed during verification');
-        throw invalidPasskey();
+        return { suspiciousUserId: user.id } as const;
       }
-      return this.auth.completePrimaryAuth(manager, user, context.userAgent, context.ip);
+      return { result: await this.auth.completePrimaryAuth(manager, user, context.userAgent, context.ip) } as const;
     });
+    if ('suspiciousUserId' in outcome) {
+      // A autenticação já foi rejeitada, portanto o alerta precisa de uma
+      // transação própria para não ser revertido junto com essa tentativa.
+      await this.dataSource.transaction((manager) => this.alerts.create(
+        manager,
+        outcome.suspiciousUserId,
+        'webauthn_counter_suspicious',
+        context.ip,
+        context.userAgent,
+      ));
+      this.logger.warn('WebAuthn signature counter rejected');
+      throw new SuspiciousPasskeyCounterException(outcome.suspiciousUserId);
+    }
+    return outcome.result;
   }
 
   /** Lista os dispositivos ativos do titular, com uma projeção própria para a API. */

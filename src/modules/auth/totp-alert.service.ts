@@ -11,6 +11,7 @@ export const SECURITY_ALERT_TYPES = [
   'totp_enabled',
   'totp_disabled',
   'invalid_totp',
+  'webauthn_counter_suspicious',
 ] as const;
 export type SecurityAlertType = (typeof SECURITY_ALERT_TYPES)[number];
 
